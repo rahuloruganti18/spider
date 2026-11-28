@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 from ...items import CategoryItem
 
 
-class LOOKSUKCategoriesSpider(scrapy.Spider):
+class RetailerCategoriesSpider(scrapy.Spider):
 
     name = "myskin_cat"
 

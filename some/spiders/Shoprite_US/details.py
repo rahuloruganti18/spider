@@ -6,19 +6,19 @@ from ...items import ProductDetailsItem
 from ...database.db import get_connection
 
 
-class LOOKSUKDetailsSpider(scrapy.Spider):
+class SHOPRITEDetailsSpider(scrapy.Spider):
 
     name = "shoprite_details"
 
-    allowed_domains = ["lookfantastic.com"]
+    # allowed_domains = ["lookfantastic.com"]
 
-    currentversion = 1
+    currentversion = 2
 
     async def start(self):
 
         print()
         print("############################################")
-        print("######## LOOKSUK DETAILS SPIDER START ########")
+        print("######## SHOPRITE DETAILS SPIDER START ########")
         print("############################################")
 
         # -----------------------------------------

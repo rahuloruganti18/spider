@@ -157,49 +157,49 @@ class ExampleSpider(scrapy.Spider):
 
             for product in product_elements:
                 url = product.xpath(".//a/@href").get()
-                # if url:
-                #     product_urls.append(response.urljoin(url))
+                if url:
+                    product_urls.append(response.urljoin(url))
 
                 if not url:
                     continue
 
-                url = response.urljoin(url)
-                print("PRODUCT URL:", url)
-                # exit()
+                # url = response.urljoin(url)
+                # print("PRODUCT URL:", url)
+                # # exit()
 
-                cursor.execute(
-                    f"""SELECT productid, description FROM {products_table} WHERE ProductURL = ? """,
-                    (url,),
-                )
+                # cursor.execute(
+                #     f"""SELECT productid, description FROM {products_table} WHERE ProductURL = ? """,
+                #     (url,),
+                # )
 
-                product_record = cursor.fetchone()
+                # product_record = cursor.fetchone()
 
-                if (
-                    product_record
-                    and product_record[0]
-                    and product_record[1]
-                    and product_record[1].strip()
-                ):
-                    # Existing product with a non-empty description.
-                    # Pass the existing listing-page product element.
-                    print("Calling existing product function")
-                    # exit()
-                    yield from self.existing_product(
-                        response=response,
-                        product=product,
-                        productid=product_record[0],
-                        url=url,
-                    )
-                else:
-                    # Missing product or empty description
-                    product_urls.append(url)
+                # if (
+                #     product_record
+                #     and product_record[0]
+                #     and product_record[1]
+                #     and product_record[1].strip()
+                # ):
+                #     # Existing product with a non-empty description.
+                #     # Pass the existing listing-page product element.
+                #     print("Calling existing product function")
+                #     # exit()
+                #     yield from self.existing_product(
+                #         response=response,
+                #         product=product,
+                #         productid=product_record[0],
+                #         url=url,
+                #     )
+                # else:
+                #     # Missing product or empty description
+                #     product_urls.append(url)
         finally:
             cursor.close()
             connection.close()
 
         # print("PRODUCT URLS:", product_urls, flush=True)
         print("TOTAL PRODUCTS:", len(product_urls), flush=True)
-        exit()
+        # exit()
 
         # ============================================================
         # CREATE REQUESTS

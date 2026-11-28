@@ -71,13 +71,14 @@ class ExampleSpider(scrapy.Spider):
         usdequal = get_conversion_rate(site_code)
         # print(usdequal)
         # exit()
-        sql = f"SELECT SubCategoryID,SubCategoryName,SubCategoryURL,CurrentVersion FROM {category_table} WITH (NOLOCK) WHERE SubCategoryID NOT IN (SELECT ParentCategoryID FROM {category_table} WHERE ParentCategoryID IS NOT NULL) AND PriceICCategoryID IS NOT NULL ORDER BY SubCategoryID"
+        sql = f"SELECT SubCategoryID,SubCategoryName,SubCategoryURL,CurrentVersion FROM {category_table} WITH (NOLOCK) WHERE SubCategoryID NOT IN (SELECT ParentCategoryID FROM {category_table} WHERE ParentCategoryID IS NOT NULL) AND PriceICCategoryID IS NOT NULL AND SubCategoryName NOT LIKE '%all%' ORDER BY SubCategoryID"
 
         cursor.execute(sql)
         rows = cursor.fetchall()
         print("TOTAL CATEGORY URLS:", len(rows))
         # exit()
-
+        self.site_code = site_code
+        self.currentversion = currentversion
         for row in rows:
 
             cat_id = row[0]
@@ -154,7 +155,13 @@ class ExampleSpider(scrapy.Spider):
 
         product_count = 0
 
-        products = response.css("article[data-testid^='ProductCardWrapper-']")
+        # products = response.css("article[data-testid^='ProductCardWrapper-']")
+        products = response.xpath(
+            ".//article[starts-with (@data-testid, 'ProductCardWrapper')]"
+        )
+
+        # print(products)
+        # exit()
 
         # Add current page count
         product_count += len(products)
@@ -165,64 +172,70 @@ class ExampleSpider(scrapy.Spider):
         count = 0
 
         for product in products:
-
-            title = product.css("h3 button::text").get()
-            title = title.strip() if title else None
-
-            link = product.css('a[class*="ProductCardHiddenLink"]::attr(href)').get()
-            if link:
-                link = response.urljoin(link)
-
-            price = product.css('div[class*="ProductPrice"]::text').get()
-            price = price.replace("$", "").strip() if price else None
-
-            sku = product.attrib.get("data-testid", "").replace(
-                "ProductCardWrapper-", ""
-            )
-
-            img = product.css(
-                'div[data-testid*="productCardImage"] img::attr(src)'
+            # print(product)
+            # exit()
+            title = product.xpath(
+                './/h3//button[contains(@class, "ProductCardNameButton")]/text()'
             ).get()
 
-            unitprice = product.css('div[class*="ProductUnitPrice"]::text').get()
-            if unitprice:
-                unitprice = unitprice.replace("$", "").strip()
-            else:
-                unitprice = None
+            # PRICE
+            price = product.xpath(
+                './/div[contains(@class, "ProductPrice--")]/text()'
+            ).get()
 
-            was_price = product.css(
-                'div[data-testid="ProductCardWasPrice-testid"] div::text'
-            ).re_first(r"was\s*\$?([\d.]+)")
+            if price:
+                price = price.replace("$", "")
+
+            # UNIT PRICE
+            unitprice = product.xpath(
+                './/div[contains(@class, "ProductUnitPrice--")]/text()'
+            ).get()
+
+            # WAS PRICE
+            was_price = product.xpath(
+                './/div[contains(@class, "ProductWasPrice--")]/text()'
+            ).get()
+
             if was_price:
-                was_price = was_price.replace("$", "").strip()
-            else:
-                was_price = None
+                was_price = was_price.replace("was", "").replace("$", "").strip()
+
+            # SKU
+            product_id = product.xpath("./@data-testid").get()
+
+            if product_id:
+                product_id = product_id.replace("ProductCardWrapper-", "")
+
+            # IMAGE
+            image = product.xpath(
+                './/div[contains(@class, "ProductImageWrapper")]//img/@src'
+            ).get()
+
+            # PRODUCT URL
+            product_url = product.xpath(
+                './/a[contains(@class, "ProductCardHiddenLink")]/@href'
+            ).get()
             unitprice = unitprice.strip() if unitprice else None
             was_price = was_price.strip() if was_price else None
 
-            # qty = product.css('div[data-testid^="promotionBadge-"]::text').re_first(
-            #     r"Limit\s+(\d+)"
-            # )
-            # qty = qty.strip() if qty else None
             count += 1
             print("TITLE:", title, flush=True)
             print("PRICE:", price, flush=True)
             print("UNIT PRICE:", unitprice, flush=True)
             print("WAS PRICE:", was_price, flush=True)
             # print("QTY:", qty, flush=True)
-            print("SKU:", sku, flush=True)
-            print("IMAGE:", img, flush=True)
-            print("LINK:", link, flush=True)
+            print("SKU:", product_id, flush=True)
+            print("IMAGE:", image, flush=True)
+            print("LINK:", product_url, flush=True)
             # exit()
 
             # Later you can yield this to pipeline/database
             item = ProductItem()
 
             item["title"] = title
-            item["link"] = link
+            item["link"] = product_url
             item["price"] = price
-            item["sku"] = sku
-            item["img"] = img
+            item["sku"] = product_id
+            item["image"] = image
             item["unitprice"] = unitprice
             item["was_price"] = was_price
 

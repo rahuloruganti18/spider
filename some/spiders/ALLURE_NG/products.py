@@ -13,7 +13,7 @@ from ...database.site_config import get_conversion_rate
 
 class ExampleSpider(scrapy.Spider):
 
-    print("######## EXAMPLE ANIMAL FILE LOADED ########")
+    print("######## EXAMPLE ALLURE FILE LOADED ########")
 
     name = "allure_prod"
     # allowed_domains = ["https://allure.com.ng/"]
@@ -345,6 +345,10 @@ class ExampleSpider(scrapy.Spider):
                 # Product details
                 title = obj.get("name")
                 product_id = obj.get("sku")
+                if not product_id or not product_id.strip():
+                    product_id = response.xpath(
+                        '//div[contains(@class, "woobt-wrap")]/@data-product-id'
+                    ).get()
 
                 brand_data = obj.get("brand", {})
                 if isinstance(brand_data, dict):
