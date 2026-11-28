@@ -8,11 +8,11 @@ from ...database.db import get_connection
 
 class LOOKSUKDetailsSpider(scrapy.Spider):
 
-    name = "looks_details"
+    name = "LOOKSUK_details"
 
     allowed_domains = ["lookfantastic.com"]
 
-    currentversion = 2
+    currentversion = 3
 
     async def start(self):
 

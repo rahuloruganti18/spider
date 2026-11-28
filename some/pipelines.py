@@ -403,11 +403,12 @@ class DatabasePipeline:
         title = item.get("title")
         price = item.get("price")
         link = item.get("link")
-        img = item.get("img")
+        image = item.get("img")
         image = item.get("image")
         sku = item.get("sku")
         ProductCodevalue = item.get("ProductCodevalue")
-        if not ProductCodevalue or not ProductCodevalue.strip():
+        # if not ProductCodevalue or not ProductCodevalue.strip():
+        if not ProductCodevalue or not str(ProductCodevalue).strip():
             ProductCodevalue = sku
         unitprice = item.get("unitprice")
         rating = item.get("rating")
@@ -433,6 +434,8 @@ class DatabasePipeline:
         qty = item.get("qty")
         ProductCodeName = item.get("ProductCodeName")
         brand = item.get("brand")
+        ingredients = item.get("ingredients")
+        nutrition = item.get("nutrition")
 
         currentversion = item.get("currentversion")
         site_id = item.get("site_id")
@@ -440,7 +443,6 @@ class DatabasePipeline:
         usdequal = item.get("usdequal")
         category_name = item.get("category_name")
         genprice = price
-        price = re.sub(r"[^\d.]", "", price)
 
         # if item.get("site_code"):
         #     self.site_code = item.get("site_code")
@@ -539,7 +541,7 @@ class DatabasePipeline:
             if rowv is None or rowv[0] is None:
 
                 qry = f"""
-                    INSERT INTO {products_table} (CategoryID, PriceICCategoryID, Title, Description, ProductURL, OfferPrice, RegularPrice, USDPrice, ImageURL, SKU, Version, IsNew, price_range, categoryname, CCategoryName, UnitPrice, variant,  QuantityPrices, ProductCodeName, ProductCodevalue, FirstCrawledDate, FirstCrawledVersion, qty, Brand, rating, ProductRating, ProductTotalRatings, Availability, Ingredients, MultiImage_Url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+                    INSERT INTO {products_table} (CategoryID, PriceICCategoryID, Title, Description, ProductURL, OfferPrice, RegularPrice, USDPrice, ImageURL, SKU, Version, IsNew, price_range, categoryname, CCategoryName, UnitPrice, variant,  QuantityPrices, ProductCodeName, ProductCodevalue, FirstCrawledDate, FirstCrawledVersion, qty, Brand, ProductRating, ProductTotalRatings, Availability, Ingredients, MultiImage_Url, Nutrition) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
 
                 values = (
                     cat_id,
@@ -566,12 +568,12 @@ class DatabasePipeline:
                     currentversion,
                     qty,
                     brand,
-                    rating,
                     ProductRating,
                     ProductTotalRatings,
                     is_available,
                     ingredients,
                     multiimages,
+                    nutrition,
                 )
 
                 try:
@@ -671,7 +673,7 @@ class DatabasePipeline:
 
                         log_file.write(error_message + "\n")
 
-            # self.archive_required = True
+            self.archive_required = True
 
         except Exception as e:
 

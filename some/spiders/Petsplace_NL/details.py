@@ -10,7 +10,6 @@ class PETSDetailsSpider(scrapy.Spider):
 
     name = "pets_details"
     allowed_domains = ["https://www.petsplace.nl"]
-    currentversion = 1
 
     async def start(self):
 
@@ -23,9 +22,11 @@ class PETSDetailsSpider(scrapy.Spider):
         # DATABASE CONNECTION
         # -----------------------------------------
 
+        self.currentversion = 2
         self.connection = get_connection()
         self.cursor = self.connection.cursor()
-        site_code = "PETSNL"
+        self.site_code = "PETSNL"
+        site_code = self.site_code
         product_table = f"{site_code}_Products"
 
         print("DATABASE CONNECTED", flush=True)
@@ -151,6 +152,8 @@ class PETSDetailsSpider(scrapy.Spider):
         item["ProductRating"] = ProductRating
         item["product_total_ratings"] = product_total_ratings
         item["multiimage_url"] = multiimage_url
+        item["site_code"] = self.site_code
+        item["currentversion"] = self.currentversion
         yield item
 
     def closed(self, reason):

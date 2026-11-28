@@ -142,9 +142,7 @@ class ExampleSpider(scrapy.Spider):
         product_count = ""
         print("########################################page")
 
-        product_elements = response.xpath(
-            ".//li[contains(@class, 'item product product-item')]"
-        )
+        product_elements = response.xpath(".//li[contains(@class, 'flex min-w-0')]")
 
         product_urls = []
 
@@ -315,98 +313,95 @@ class ExampleSpider(scrapy.Spider):
         print("########################################page")
         # exit()
 
-        title = response.xpath('//meta[@name="title"]/@content').get()
-        product_url = response.xpath('//link[@rel="canonical"]/@href').get()
-        image = response.xpath('//a[contains(@class, "MagicZoom")]/@href').get()
+        json_ld_list = response.xpath(
+            '//script[@type="application/ld+json"]/text()'
+        ).getall()
 
-        # description = response.xpath(
-        #     'normalize-space(//div[@class="product attribute description"])'
-        # ).get()
-        description = response.xpath(
-            'normalize-space(//div[contains(@class, "product") and contains(@class, "description")])'
-        ).get()
+        for json_text in json_ld_list:
+            try:
+                data = json.loads(json_text)
 
-        more_info = []
+                # Process only Product JSON
+                if data.get("@type") != "Product":
+                    continue
+                title = data.get("name")
+                product_url = data.get("url")
 
-        for row in response.xpath('//table[@id="product-attribute-specs-table"]//tr'):
-            key = row.xpath("normalize-space(./th)").get()
-            value = row.xpath("normalize-space(./td)").get()
+                image_data = data.get("image")
+                if isinstance(image_data, list):
+                    image = image_data[0] if image_data else None
+                else:
+                    image = image_data
 
-            if key and value:
-                more_info.append(f"{key}: {value}")
+                product_id = data.get("sku")
+                description = data.get("description")
 
-        more_info = " | ".join(more_info)
+                brand_data = data.get("brand", {})
+                brand = (
+                    brand_data.get("name")
+                    if isinstance(brand_data, dict)
+                    else brand_data
+                )
 
-        if description and more_info:
-            description = f"{description} | {more_info}"
-        elif more_info:
-            description = more_info
-        else:
-            description = description or ""
-        brand = response.xpath('normalize-space(//div[@id="brand_name"]/text())').get()
+                offers = data.get("offers", {})
 
-        # Current price
-        price = response.xpath(
-            '//span[@data-price-type="finalPrice"]/@data-price-amount'
-        ).get()
+                if isinstance(offers, list):
+                    offers = offers[0] if offers else {}
 
-        # Original price
-        was_price = response.xpath(
-            '//span[@data-price-type="oldPrice"]/@data-price-amount'
-        ).get()
+                price = offers.get("price")
+                was_price = offers.get("highPrice")
 
-        # SKU
-        product_id = response.xpath('//div[@itemprop="sku"]/text()').get()
+                availability = offers.get("availability", "")
+                is_available = 1 if "InStock" in availability else 2
 
-        # Availability
-        availability = response.xpath(
-            'normalize-space(//div[contains(@class,"product-info-stock-sku")]'
-            '//div[contains(@class,"stock available")]/span/text())'
-        ).get()
+                rating_data = data.get("aggregateRating", {})
+                rating = rating_data.get("ratingValue")
+                noof_rating = rating_data.get("reviewCount")
 
-        is_available = 1 if "In stock" in availability else 2
+                ProductCodeName = "SKU"
 
-        ProductCodeName = "SKU"
+                print("TITLE:", title)
+                print("PRICE:", price)
+                print("URL:", product_url)
+                print("IMAGE:", image)
+                print("was_price:", was_price)
+                print("SKU:", product_id)
+                print("ProductCodeName:", ProductCodeName)
+                print("BRAND:", brand)
+                print("RATING:", rating)
+                print("TOTAL RATINGS:", noof_rating)
+                print("DESCRIPTION:", description)
+                print("IS_AVAILABLE:", is_available)
+                # print("MULTI IMAGES:", multiimages)
+                print("-" * 80)
+                # exit()
 
-        print("TITLE:", title)
-        print("PRICE:", price)
-        print("URL:", product_url)
-        print("IMAGE:", image)
-        print("was_price:", was_price)
-        print("SKU:", product_id)
-        print("ProductCodeName:", ProductCodeName)
-        print("BRAND:", brand)
-        print("RATING:", rating)
-        print("TOTAL RATINGS:", noof_rating)
-        print("DESCRIPTION:", description)
-        print("IS_AVAILABLE:", is_available)
-        # print("MULTI IMAGES:", multiimages)
-        print("-" * 80)
-        # exit()
+                item = ProductItem()
 
-        item = ProductItem()
+                item["title"] = title
+                item["price"] = price
+                item["link"] = product_url
+                item["image"] = image
+                item["was_price"] = was_price
+                item["sku"] = product_id
+                item["ProductCodeName"] = ProductCodeName
+                item["brand"] = brand
+                item["rating"] = rating
+                item["product_rating"] = rating
+                item["product_total_ratings"] = noof_rating
+                item["description"] = description
+                item["cat_id"] = cat_id
+                item["category_name"] = category_name
+                item["category_url"] = category_url
+                item["currentversion"] = currentversion
+                item["site_id"] = site_id
+                item["site_code"] = site_code
+                item["usdequal"] = usdequal
+                item["category_table"] = category_table
+                item["is_available"] = is_available
+                # item["multiimages"] = multiimages
 
-        item["title"] = title
-        item["price"] = price
-        item["link"] = product_url
-        item["image"] = image
-        item["was_price"] = was_price
-        item["sku"] = product_id
-        item["ProductCodeName"] = ProductCodeName
-        item["brand"] = brand
-        item["rating"] = rating
-        item["product_rating"] = rating
-        item["product_total_ratings"] = noof_rating
-        item["description"] = description
-        item["cat_id"] = cat_id
-        item["category_name"] = category_name
-        item["category_url"] = category_url
-        item["currentversion"] = currentversion
-        item["site_id"] = site_id
-        item["site_code"] = site_code
-        item["usdequal"] = usdequal
-        item["category_table"] = category_table
-        item["is_available"] = is_available
-        # item["multiimages"] = multiimages
+                yield item
 
-        yield item
+            except json.JSONDecodeError:
+                continue

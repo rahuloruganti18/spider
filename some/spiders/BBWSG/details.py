@@ -11,7 +11,7 @@ class BBWSGDetailsSpider(scrapy.Spider):
 
     allowed_domains = ["bathandbodyworks.com.sg"]
 
-    currentversion = 3
+    currentversion = 4
 
     async def start(self):
 

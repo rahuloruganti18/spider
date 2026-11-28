@@ -10,7 +10,7 @@ class BREUDetailsSpider(scrapy.Spider):
 
     name = "breu_details"
     allowed_domains = ["https://www.breuninger.com/de/"]
-    currentversion = 1
+    currentversion = 2
 
     async def start(self):
 
