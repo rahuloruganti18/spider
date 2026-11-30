@@ -22,7 +22,7 @@ class PETSDetailsSpider(scrapy.Spider):
         # DATABASE CONNECTION
         # -----------------------------------------
 
-        self.currentversion = 2
+        self.currentversion = 3
         self.connection = get_connection()
         self.cursor = self.connection.cursor()
         self.site_code = "PETSNL"

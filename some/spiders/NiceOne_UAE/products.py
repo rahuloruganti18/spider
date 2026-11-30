@@ -4,6 +4,8 @@ import sys
 import pyodbc
 import json
 import re
+import os
+import datetime
 
 # from ...database import site_config
 from ...database.db import get_connection
@@ -13,7 +15,7 @@ from ...database.site_config import get_conversion_rate
 
 class ExampleSpider(scrapy.Spider):
 
-    print("######## EXAMPLE BBWIT FILE LOADED ########")
+    print("######## EXAMPLE NICEONE FILE LOADED ########")
 
     name = "nice_prod"
     allow_domains = ["https://niceonesa.com/en"]
@@ -35,20 +37,58 @@ class ExampleSpider(scrapy.Spider):
         "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
     }
 
-    # start_urls = ["https://www.bathandbodyworks.com.au/body-care"]
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.site_id = 845
+        site = get_site_config(self.site_id)
+
+        self.site_code = site["site_code"]
+        self.category_table = site["category_table"]
+        self.products_table = site["products_table"]
+        self.archive_table = site["archive_table"]
+
+        print("SITE CODE:", self.site_code, flush=True)
+        now = datetime.datetime.now()
+        log_date = now.strftime("%Y-%m-%d")
+
+        if self.site_code:
+
+            log_dir = rf"C:\Logs\{self.site_code}"
+
+            os.makedirs(log_dir, exist_ok=True)
+
+            self.log_file_path = os.path.join(
+                log_dir, f"product_update_errors_{log_date}.log"
+            )
+
+            # print("SITE CODE:", self.site_code, flush=True)
+            print("LOG FILE:", self.log_file_path, flush=True)
+
+        else:
+            now = datetime.datetime.now()
+            log_date = now.strftime("%Y-%m-%d")
+            log_dir = r"C:\Logs\{site_code}"
+            os.makedirs(log_dir, exist_ok=True)
+
+            self.log_file_path = os.path.join(
+                log_dir, f"product_update_errors_{log_date}.log"
+            )
+
     async def start(self):
         print("######## START REQUESTS ########", flush=True)
 
         connection = get_connection()
         cursor = connection.cursor()
 
-        site_id = 845
-        site = get_site_config(site_id)
-        site_code = site["site_code"]
-        category_table = site["category_table"]
-        archive_table = site["archive_table"]
-        # archive_table = f"{site_code}_Products_Archive"
+        site_id = self.site_id
+        site_code = self.site_code
+        category_table = self.category_table
+        products_table = self.products_table
+        archive_table = self.archive_table
         print(category_table)
+        print(products_table)
         print(archive_table)
         # exit()
         max_vsel = f"SELECT TOP 1 RecordDate, Version FROM {archive_table} WITH (NOLOCK) ORDER BY RecordDate DESC"
