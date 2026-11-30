@@ -8,7 +8,7 @@ from ...database.db import get_connection
 class RetailerDetailsSpider(scrapy.Spider):
 
     name = "toqueen_details"
-    currentversion = 1
+    currentversion = 2
 
     async def start(self):
 

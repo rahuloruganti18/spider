@@ -10,7 +10,7 @@ class BREUDetailsSpider(scrapy.Spider):
 
     name = "breu_details"
     allowed_domains = ["https://www.breuninger.com/de/"]
-    currentversion = 2
+    currentversion = 3
 
     async def start(self):
 
@@ -27,6 +27,7 @@ class BREUDetailsSpider(scrapy.Spider):
         self.cursor = self.connection.cursor()
         site_code = "BREUGE"
         product_table = f"{site_code}_Products"
+        currentversion = self.currentversion
 
         print("DATABASE CONNECTED", flush=True)
 
@@ -60,6 +61,8 @@ class BREUDetailsSpider(scrapy.Spider):
                     "product_id": product_id,
                     "product_url": product_url,
                     "product_table": product_table,
+                    "site_code": site_code,
+                    "currentversion": currentversion,
                 },
                 dont_filter=True,
             )
@@ -69,6 +72,8 @@ class BREUDetailsSpider(scrapy.Spider):
         product_id = response.meta["product_id"]
         product_url = response.meta["product_url"]
         product_table = response.meta["product_table"]
+        site_code = response.meta["site_code"]
+        currentversion = response.meta["currentversion"]
 
         print()
         print("############################################")
@@ -151,6 +156,9 @@ class BREUDetailsSpider(scrapy.Spider):
         item["ProductRating"] = ProductRating
         item["product_total_ratings"] = product_total_ratings
         item["multiimage_url"] = multiimage_url
+        item["site_code"] = (site_code,)
+        item["currentversion"] = (currentversion,)
+
         yield item
 
     def closed(self, reason):

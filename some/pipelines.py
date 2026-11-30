@@ -202,6 +202,41 @@ class DatabasePipeline:
                 )
 
                 print("  SUB-SUB CATEGORY ID:", sub_sub_category_id, flush=True)
+                sub_sub_subcategories = sub_subcategory.get("sub_sub_subcategories", [])
+
+                for sub_sub_subcategory in sub_sub_subcategories:
+
+                    sub_sub_subcategory_name = sub_sub_subcategory[
+                        "sub_sub_subcategory_name"
+                    ]
+
+                    sub_sub_subcategory_url = sub_sub_subcategory[
+                        "sub_sub_subcategory_url"
+                    ]
+
+                    print()
+                    print("  ------------------------------------------")
+                    print("  INSERTING SUB-SUB SUBCATEGORY")
+                    print("  NAME:", sub_sub_subcategory_name)
+                    print("  URL:", sub_sub_subcategory_url)
+
+                    # IMPORTANT:
+                    # Subcategory SubCategoryID becomes
+                    # Sub-subcategory ParentCategoryID
+                    # ================================================
+
+                    sub_sub_subcategory_id = self.insert_category(
+                        category_table=category_table,
+                        category_name=sub_sub_subcategory_name,
+                        category_url=sub_sub_subcategory_url,
+                        parent_id=sub_sub_category_id,
+                        # site_id=site_id,
+                        # site_code=site_code,
+                    )
+
+                    print(
+                        "  SUB-SUB SUBCATEGORY ID:", sub_sub_subcategory_id, flush=True
+                    )
 
         print()
         print("CATEGORY PROCESS COMPLETED:", main_category_name, flush=True)

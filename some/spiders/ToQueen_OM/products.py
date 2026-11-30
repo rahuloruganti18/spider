@@ -13,7 +13,7 @@ from ...database.site_config import get_conversion_rate
 
 class ExampleSpider(scrapy.Spider):
 
-    print("######## EXAMPLE ANIMAL FILE LOADED ########")
+    print("######## EXAMPLE TOQUEEN FILE LOADED ########")
 
     name = "toqueen_prod"
     # allowed_domains = ["https://toqueen.com/en/"]
@@ -576,7 +576,7 @@ class ExampleSpider(scrapy.Spider):
         print("site_code:", site_code)
         print("usdequal:", usdequal)
         print("category_table:", category_table)
-        exit()
+        # exit()
 
         item = ProductItem()
 
