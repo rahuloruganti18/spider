@@ -11,9 +11,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE TOQUEEN FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "toqueen_prod"
     # allowed_domains = ["https://toqueen.com/en/"]
@@ -185,7 +183,7 @@ class ExampleSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT productid, description,Version FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT SKU, description, Version FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 
@@ -501,7 +499,7 @@ class ExampleSpider(scrapy.Spider):
         print("PPCURRENT PAGE:", response.url)
         print("STATUS:", response.status)
         # print("STATUS:", response.text)
-        print("PRODUCT:", product)
+        # print("PRODUCT:", product)
         print("Product ID:", productid)
         print("Product URL:", url)
         print("======================================")

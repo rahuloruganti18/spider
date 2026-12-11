@@ -12,13 +12,11 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE MAKEUPUA FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "mercaes_prod"
-    # allowed_domains = ["https://makeup.ua/ua/"]
-    # start_urls = ["https://makeup.ua/ua/"]
+    # allowed_domains = ["https://tienda.mercadona.es/"]
+    # start_urls = ["https://tienda.mercadona.es/"]
 
     def __init__(self, *args, **kwargs):
 

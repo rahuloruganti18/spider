@@ -503,13 +503,6 @@ class DatabasePipeline:
 
             print("TITLE OR PRICE MISSING:", link)
 
-            # Your old code:
-            #
-            # write_log(
-            #     f"\n{link}",
-            #     f"C:\\Logs\\BBWAU_titleNA_log_{logdt}.txt"
-            # )
-
             return item
 
         try:
@@ -520,7 +513,8 @@ class DatabasePipeline:
 
             rowv = None
 
-            sel = f"SELECT Version FROM {products_table} WITH (NOLOCK) WHERE SKU = ?"
+            # sel = f"SELECT Version FROM {products_table} WITH (NOLOCK) WHERE SKU = ?"
+            sel = f"""SELECT Version FROM {products_table} WITH (NOLOCK) WHERE SKU = CAST(? AS NVARCHAR(100))"""
 
             try:
                 self.cursor.execute(sel, (sku,))

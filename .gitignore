@@ -32,6 +32,8 @@ dist/
 *.log
 /some/database/db.py
 /some/settings.py
+/setup.py
+/some.egg
 *.json
 some/*.csv
 some/*.html
@@ -46,3 +48,30 @@ Thumbs.db
 node_modules/
 
 
+
+
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+venv38/
+.venv/
+
+# Scrapy generated files
+.scrapy/
+*.log
+
+# Scrapyd generated files (if stored inside this project)
+eggs/
+dbs/
+logs/
+items/
+
+# Build and deployment files
+build/
+dist/
+*.egg-info/

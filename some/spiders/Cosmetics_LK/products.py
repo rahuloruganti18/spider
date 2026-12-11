@@ -11,13 +11,11 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE ANIMAL FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "cosmetics_prod"
-    # allowed_domains = ["https://www.animalis.com/"]
-    # start_urls = ["https://www.animalis.com/"]
+    # allowed_domains = ["https://cosmetics.lk/"]
+    # start_urls = ["https://cosmetics.lk/"]
 
     def __init__(self, *args, **kwargs):
 

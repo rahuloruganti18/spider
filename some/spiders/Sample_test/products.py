@@ -11,13 +11,11 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE ANIMAL FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "sample_prod"
-    # allowed_domains = ["https://www.aesop.co.uk/"]
-    # start_urls = ["https://www.aesop.co.uk/"]
+    # allowed_domains = ["https://www.sample.com"]
+    # start_urls = ["https://www.sample.com"]
     headers = {
         "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
         "accept-language": "en-US,en;q=0.9,hi;q=0.8,fr;q=0.7",

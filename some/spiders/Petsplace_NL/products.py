@@ -12,9 +12,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE PETSNL FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "pets_prod"
     domain = "https://www.petplace.no"

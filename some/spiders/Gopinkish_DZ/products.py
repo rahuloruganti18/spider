@@ -11,19 +11,17 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE REAL COSMETICS FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "gopink_prod"
-    # allowed_domains = ["https://alexandar-cosmetics.ba/"]
-    # start_urls = ["https://alexandar-cosmetics.ba/"]
+    # allowed_domains = ["https://gopinkish.com/en/"]
+    # start_urls = ["https://gopinkish.com/en/"]
 
     def __init__(self, *args, **kwargs):
 
         super().__init__(*args, **kwargs)
 
-        self.site_id = 1222
+        self.site_id = 1229
         site = get_site_config(self.site_id)
 
         self.site_code = site["site_code"]
@@ -167,7 +165,7 @@ class ExampleSpider(scrapy.Spider):
 
         try:
             product_elements = response.xpath(
-                '//ul[contains(@class, "product-grid")]/li[contains(@class, "product-grid__item")]'
+                '//ul[contains(@class, "products")]/li[contains(@class, "product-warp-item")]'
             )
 
             product_urls = []
@@ -185,7 +183,7 @@ class ExampleSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT productid, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT SKU, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 
@@ -268,10 +266,14 @@ class ExampleSpider(scrapy.Spider):
                 dont_filter=True,
             )
 
-        # next_page = response.xpath('//link[@rel="next"]/@href').get()
-        next_page = response.xpath(
-            '//nav[contains(@class, "pagination")]//a[@rel="next"]/@href'
+        product_count = response.xpath(
+            '//p[contains(@class, "woocommerce-result-count")]/text()'
         ).get()
+        product_count = (
+            re.search(r"\d+", product_count).group() if product_count else None
+        )
+        print("PRODUCT COUNT:", product_count, flush=True)
+        next_page = response.xpath('//link[@rel="next"]/@href').get()
 
         # print("NEXT PAGE:", next_page, flush=True)
         # exit()
@@ -384,90 +386,104 @@ class ExampleSpider(scrapy.Spider):
         ).getall()
 
         for script in json_data:
-
             try:
                 product_data = json.loads(script)
-
             except json.JSONDecodeError:
                 continue
 
-            if product_data.get("@type") != "Product":
-                continue
+            # Check @graph array
+            graph_data = product_data.get("@graph", [])
 
-            title = product_data.get("name")
+            for item in graph_data:
 
-            product_id = product_data.get("sku")
+                if item.get("@type") != "Product":
+                    continue
 
-            image_list = product_data.get("image", [])
-            image = image_list[0] if image_list else None
+                # Product details
+                title = item.get("name")
+                description = item.get("description")
+                brand = item.get("brand", {}).get("name")
+                product_id = item.get("sku")
 
-            offers = product_data.get("offers", {})
+                # Product URL
+                product_url = item.get("offers", {}).get("url")
 
-            price = offers.get("price")
-            product_url = offers.get("url")
+                # Price
+                offers = item.get("offers", {})
+                price = offers.get("price")
 
-            availability = offers.get("availability", "")
-            is_available = 1 if "InStock" in availability else 2
+                # Availability
+                availability = offers.get("availability", "")
+                is_available = 1 if "InStock" in availability else 2
 
-            # DESCRIPTION
-            description = response.xpath(
-                'normalize-space(//meta[@name="description"]/@content)'
-            ).get()
-            # description = response.xpath('//meta[@name="description"]/@content').get()
+                # Product images
+                images = item.get("image", [])
 
-            if not description or not description.strip():
-                description = f"{title} - {product_id}"
+                multiimages = [
+                    img.get("url")
+                    for img in images
+                    if isinstance(img, dict) and img.get("url")
+                ]
 
-            # ProductCodeName = ""
-            # ProductCodevalue = product_id
-            # price = (
-            #     float(re.sub(r"[^\d.]", "", price.replace(",", ""))) if price else None
-            # )
+                image = multiimages[0] if multiimages else None
 
-            print("TITLE:", title)
-            print("PRICE:", price)
-            print("URL:", product_url)
-            print("IMAGE:", image)
-            # print("was_price:", was_price)
-            print("SKU:", product_id)
-            # print("ProductCodeName:", ProductCodeName)
-            # print("ProductCodevalue:", ProductCodevalue)
-            # print("BRAND:", brand)
-            # print("RATING:", rating)
-            # print("TOTAL RATINGS:", noof_rating)
-            print("DESCRIPTION:", description)
-            print("IS_AVAILABLE:", is_available)
-            # print("MULTI IMAGES:", multiimages)
-            print("-" * 80)
-            # exit()
+                multiimages = " | ".join(multiimages)
 
-            item = ProductItem()
+                aggregateRating = item.get("aggregateRating", {})
+                rating = aggregateRating.get("ratingValue")
+                noof_rating = aggregateRating.get("ratingCount")
 
-            item["title"] = title
-            item["price"] = price
-            item["link"] = product_url
-            item["image"] = image
-            # item["was_price"] = was_price
-            item["sku"] = product_id
-            # item["ProductCodeName"] = ProductCodeName
-            # item["ProductCodevalue"] = ProductCodevalue
-            # item["brand"] = brand
-            # item["rating"] = rating
-            # item["product_rating"] = rating
-            # item["product_total_ratings"] = noof_rating
-            item["description"] = description
-            item["cat_id"] = cat_id
-            item["category_name"] = category_name
-            item["category_url"] = category_url
-            item["currentversion"] = currentversion
-            item["site_id"] = site_id
-            item["site_code"] = site_code
-            item["usdequal"] = usdequal
-            item["category_table"] = category_table
-            item["is_available"] = is_available
-            # item["multiimages"] = multiimages
+                # Product code
+                ProductCodeName = "GTIN"
+                ProductCodevalue = item.get("gtin")
 
-            yield item
+                if not description or not description.strip():
+                    description = f"{title} - {product_id}"
+
+                print("TITLE:", title)
+                print("PRICE:", price)
+                print("URL:", product_url)
+                print("IMAGE:", image)
+                # print("was_price:", was_price)
+                print("SKU:", product_id)
+                print("ProductCodeName:", ProductCodeName)
+                print("ProductCodevalue:", ProductCodevalue)
+                print("BRAND:", brand)
+                print("RATING:", rating)
+                print("TOTAL RATINGS:", noof_rating)
+                print("DESCRIPTION:", description)
+                print("IS_AVAILABLE:", is_available)
+                print("MULTI IMAGES:", multiimages)
+                print("-" * 80)
+                # exit()
+
+                item = ProductItem()
+
+                item["title"] = title
+                item["price"] = price
+                item["link"] = product_url
+                item["image"] = image
+                # item["was_price"] = was_price
+                item["sku"] = product_id
+                item["ProductCodeName"] = ProductCodeName
+                item["ProductCodevalue"] = ProductCodevalue
+                item["brand"] = brand
+                item["rating"] = rating
+                item["product_rating"] = rating
+                item["product_total_ratings"] = noof_rating
+                item["description"] = description
+                item["cat_id"] = cat_id
+                item["category_name"] = category_name
+                item["category_url"] = category_url
+                item["currentversion"] = currentversion
+                item["site_id"] = site_id
+                item["site_code"] = site_code
+                item["usdequal"] = usdequal
+                item["category_table"] = category_table
+                item["is_available"] = is_available
+                item["multiimages"] = multiimages
+
+                yield item
 
     def existing_product(self, response, product, productid, url, sku):
 
@@ -475,7 +491,7 @@ class ExampleSpider(scrapy.Spider):
         print("PPCURRENT PAGE:", response.url)
         print("STATUS:", response.status)
         # print("STATUS:", response.text)
-        print("PRODUCT:", product)
+        # print("PRODUCT:", product)
         print("Product ID:", productid)
         print("Product URL:", url)
         print("SKU:", sku)
