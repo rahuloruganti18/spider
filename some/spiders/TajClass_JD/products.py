@@ -11,7 +11,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
+class RetailerSpider(scrapy.Spider):
 
     print("######## EXAMPLE ANIMAL FILE LOADED ########")
 
@@ -168,7 +168,7 @@ class ExampleSpider(scrapy.Spider):
                 # # exit()
 
                 # cursor.execute(
-                #     f"""SELECT productid, description FROM {products_table} WHERE ProductURL = ? """,
+                #     f"""SELECT SKU, description FROM {products_table} WHERE ProductURL = ? """,
                 #     (url,),
                 # )
 

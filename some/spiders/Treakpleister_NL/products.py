@@ -11,13 +11,11 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE REAL COSMETICS FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "treknl_prod"
-    # allowed_domains = ["https://alexandar-cosmetics.ba/"]
-    # start_urls = ["https://alexandar-cosmetics.ba/"]
+    # allowed_domains = ["https://www.trekpleister.nl/"]
+    # start_urls = ["https://www.trekpleister.nl/"]
 
     def __init__(self, *args, **kwargs):
 
@@ -188,7 +186,7 @@ class ExampleSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT productid, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT SKU, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 

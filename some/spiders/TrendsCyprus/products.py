@@ -11,9 +11,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE TRENDSCYPRUS FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "trendscyp_prod"
     # allowed_domains = ["https://trendscyprus.com/"]
@@ -193,7 +191,7 @@ class ExampleSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT productid, description,Version FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT SKU, description,Version FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 
@@ -224,7 +222,7 @@ class ExampleSpider(scrapy.Spider):
                     error_time = now.strftime("%Y-%m-%d %H:%M:%S")
                     error_message = (
                         f"[{error_time}] "
-                        f"Calling existing product function - ProductID : {product_record[0]} - ProductVersion : {product_record[2]}"
+                        f"Calling existing product function - ProductID : {product_record[0]} - ProductVersion : {product_record[2]} - ProductURL : {url}"
                     )
                     with open(self.log_file_path, "a", encoding="utf-8") as log_file:
 
@@ -380,6 +378,7 @@ class ExampleSpider(scrapy.Spider):
             was_price
         ) = rating = noof_rating = None
 
+        product_url = response.url
         cat_id = response.meta["cat_id"]
         category_name = response.meta["category_name"]
         category_url = response.meta["category_url"]
@@ -409,7 +408,7 @@ class ExampleSpider(scrapy.Spider):
 
         images = list(dict.fromkeys(images))
 
-        multiimages = "|".join(images)
+        multiimages = " | ".join(images)
 
         script_data = response.xpath('.//script[@id="slim-seo-schema"]/text()').get()
         # print(prd_data)
@@ -425,7 +424,7 @@ class ExampleSpider(scrapy.Spider):
             # exit()
             product_url = data["url"]
             title = data["name"]
-            description = data["description"]
+            description = data.get("description")
             brand = data["brand"]["name"]
             image = data["image"][0]
             try:
@@ -489,13 +488,15 @@ class ExampleSpider(scrapy.Spider):
         print("PPCURRENT PAGE:", response.url)
         print("STATUS:", response.status)
         # print("STATUS:", response.text)
-        print("PRODUCT:", product)
+        # print("PRODUCT:", product)
         print("Product ID:", productid)
         print("Product URL:", url)
         print("======================================")
         # exit()
         title = product_url = image = product_id = price = was_price = None
 
+        product_url = url
+        product_id = productid
         cat_id = response.meta["cat_id"]
         category_name = response.meta["category_name"]
         category_url = response.meta["category_url"]
@@ -505,52 +506,24 @@ class ExampleSpider(scrapy.Spider):
         usdequal = response.meta["usdequal"]
         category_table = response.meta["category_table"]
         print("########################################existing_product_page")
-        print("Pending this code")
-        exit()
-        # Product title
+
         title = product.xpath(
-            "normalize-space(.//a[contains(@class, 'tqln-card__name')]/text())"
+            'normalize-space(.//li[contains(@class,"title")]/h2/a/text())'
         ).get()
 
-        # Product URL
-        product_url = product.xpath(
-            ".//a[contains(@class, 'tqln-card__name')]/@href"
-        ).get()
-
-        product_url = response.urljoin(product_url) if product_url else url
-
-        # Main product image
         image = product.xpath(
-            ".//a[contains(@class, 'tqln-card__img')]//img/@src"
+            './/img[contains(@class, "woo-entry-image-main")]/@src'
         ).get()
 
-        if image:
-            image = response.urljoin(image)
-
-        # Product ID
-        data_id = product.xpath("./@data-id").get()
-
-        # Product SKU
-        product_id = product.xpath(
-            ".//button[contains(@class, 'add_to_cart_button')]/@data-product_sku"
-        ).get()
-
-        # Sale price / displayed price
         price = product.xpath(
-            "normalize-space(.//span[contains(@class, 'tqln-card__price')]//bdi)"
-        ).get()
-        if price:
-            price = float(price.replace("OMR", "").strip().replace(",", "."))
+            'normalize-space(.//li[contains(@class,"price-wrap")]//bdi)'
+        ).re_first(r"[\d.]+")
+        price = price.strip() if price else None
 
         was_price = product.xpath(
-            "normalize-space(.//span[contains(@class, 'tqln-card__old')]//bdi)"
-        ).get()
-        if was_price:
-            was_price = float(price.replace("OMR", "").strip().replace(",", "."))
-        # Rating
-        rating = product.xpath(
-            ".//span[contains(@class, 'tqln-card__rate')]/@aria-label"
-        ).get()
+            'normalize-space(.//li[contains(@class,"price-wrap")]//del//bdi)'
+        ).re_first(r"[\d.]+")
+        was_price = was_price.strip() if was_price else None
 
         print("TITLE:", title)
         print("PRICE:", price)
@@ -566,7 +539,7 @@ class ExampleSpider(scrapy.Spider):
         print("site_code:", site_code)
         print("usdequal:", usdequal)
         print("category_table:", category_table)
-        exit()
+        # exit()
 
         item = ProductItem()
 

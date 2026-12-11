@@ -11,9 +11,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE KAPRUKA FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "kap_prod"
     # allowed_domains = ["https://www.kapruka.com/"]
@@ -183,7 +181,7 @@ class ExampleSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT productid, description,Version FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT SKU, description,Version FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 

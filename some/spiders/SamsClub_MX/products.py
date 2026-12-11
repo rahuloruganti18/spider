@@ -11,9 +11,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE SAMSMX FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "SAMSMX_prod"
     allowed_domains = ["www.sams.com.mx"]
@@ -42,7 +40,6 @@ class ExampleSpider(scrapy.Spider):
         "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     }
 
-    # start_urls = ["https://www.bathandbodyworks.com.au/body-care"]
     async def start(self):
         print("######## START REQUESTS ########", flush=True)
 
@@ -80,7 +77,7 @@ class ExampleSpider(scrapy.Spider):
         usdequal = get_conversion_rate(site_code)
         # print(usdequal)
         # exit()
-        sql = f"SELECT top 5 SubCategoryID,SubCategoryName,SubCategoryURL,CurrentVersion FROM {category_table} WITH (NOLOCK) WHERE SubCategoryID NOT IN (SELECT ParentCategoryID FROM {category_table} WHERE ParentCategoryID IS NOT NULL) AND PriceICCategoryID IS NOT NULL ORDER BY SubCategoryID"
+        sql = f"SELECT SubCategoryID,SubCategoryName,SubCategoryURL,CurrentVersion FROM {category_table} WITH (NOLOCK) WHERE SubCategoryID NOT IN (SELECT ParentCategoryID FROM {category_table} WHERE ParentCategoryID IS NOT NULL) AND PriceICCategoryID IS NOT NULL ORDER BY SubCategoryID"
         # sql = f"SELECT SubCategoryID,SubCategoryName,SubCategoryURL,CurrentVersion FROM SAMSMX_Categories WITH (NOLOCK) WHERE SubCategoryID=4"
 
         cursor.execute(sql)

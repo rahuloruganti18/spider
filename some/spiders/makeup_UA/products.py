@@ -11,9 +11,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE MAKEUPUA FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "makeup_prod"
     # allowed_domains = ["https://makeup.ua/ua/"]

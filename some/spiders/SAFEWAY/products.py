@@ -9,13 +9,11 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE SAFEWAY FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "SAFEWAY"
 
-    # start_urls = ["https://www.bathandbodyworks.com.au/body-care"]
+    # start_urls = ["https://www.safeway.com"]
     async def start(self):
         headers = {}
 
