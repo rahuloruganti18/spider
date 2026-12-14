@@ -11,18 +11,10 @@ from ...database.site_config import get_conversion_rate
 
 class ExampleSpider(scrapy.Spider):
 
-    print("######## EXAMPLE BBWTH FILE LOADED ########")
-
     name = "bbwth_proucts"
 
-    # start_urls = ["https://www.bathandbodyworks.com.au/body-care"]
+    # start_urls = ["https://www.bathandbodyworks.com.th/"]
     async def start(self):
-        """print("######## START REQUESTS ########", flush=True)
-
-        yield scrapy.Request(
-            url="https://www.bathandbodyworks.com.au/body-care",
-            callback=self.parse
-        )"""
 
         print("######## START REQUESTS ########")
 

@@ -186,7 +186,7 @@ class RetailerSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT SKU, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT ProductId, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 
@@ -494,6 +494,8 @@ class RetailerSpider(scrapy.Spider):
         # exit()
         title = product_url = image = product_id = price = was_price = None
 
+        product_url = url
+        product_id = sku
         cat_id = response.meta["cat_id"]
         category_name = response.meta["category_name"]
         category_url = response.meta["category_url"]

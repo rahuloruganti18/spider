@@ -21,7 +21,7 @@ class RetailerSpider(scrapy.Spider):
 
         super().__init__(*args, **kwargs)
 
-        self.site_id = 1229
+        self.site_id = 1293
         site = get_site_config(self.site_id)
 
         self.site_code = site["site_code"]
@@ -184,7 +184,7 @@ class RetailerSpider(scrapy.Spider):
                 # # exit()
 
                 # cursor.execute(
-                #     f"""SELECT SKU, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
+                #     f"""SELECT ProductId, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
                 #     (url,),
                 # )
 
