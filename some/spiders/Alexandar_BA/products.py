@@ -183,7 +183,7 @@ class RetailerSpider(scrapy.Spider):
                 # exit()
 
                 cursor.execute(
-                    f"""SELECT SKU, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
+                    f"""SELECT ProductId, description, Version, SKU FROM {products_table} WHERE ProductURL = ?""",
                     (url,),
                 )
 

@@ -1,3 +1,3 @@
-print("hello world")
+# # print("hello world")
 
-sql = f"""select * from sites"""
+# sql = f"""select * from sites"""

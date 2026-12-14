@@ -8,9 +8,7 @@ from ...database.site_config import get_site_config
 from ...database.site_config import get_conversion_rate
 
 
-class ExampleSpider(scrapy.Spider):
-
-    print("######## EXAMPLE BBWIT FILE LOADED ########")
+class RetailerSpider(scrapy.Spider):
 
     name = "BBWIT"
 
